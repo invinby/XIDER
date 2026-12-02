@@ -166,10 +166,7 @@ def test_empty_or_malformed_action_input_returns_explicit_failure(client, monkey
     assert published[0][1]["ok"] is False
     assert published[0][1]["state"] == "failed"
 
-
-# ---------------------------------------------------------------------------
 #  Чистые функции форматирования
-# ---------------------------------------------------------------------------
 
 def test_windows_executable_metadata_matches_the_agent_release_version():
     import config
@@ -1077,10 +1074,7 @@ def test_format_processes():
     assert len(out["top"]) == 2
     assert out["top"][0]["name"] == "chrome.exe"
 
-
-# ---------------------------------------------------------------------------
 #  Маршрутизация и acknowledgement
-# ---------------------------------------------------------------------------
 
 @pytest.fixture
 def client(monkeypatch):
@@ -1381,10 +1375,7 @@ def test_handler_map_covers_supported_commands(client):
         assert name in client._handlers
         assert callable(client._handlers[name])
 
-
-# ---------------------------------------------------------------------------
 #  DEEPSEEK: чистые функции глубоких команд (экран/сеть/реестр/Night Light)
-# ---------------------------------------------------------------------------
 
 def test_clamp_brightness():
     assert wds._clamp("50", 0, 100, 30) == 50
@@ -1496,16 +1487,10 @@ def test_night_light_reports_cloudstore_readback_without_claiming_visual_effect(
     assert published[0]["source"] == "HKCU CloudStore Data readback"
     assert published[0]["visual_effect_confirmed"] is False
 
-
-# ---------------------------------------------------------------------------
 #  Безопасность: тесты на критические сценарии (функция warn удалена —
 #  fail-closed теперь делает сама config.py, см. тесты ниже)
-# ---------------------------------------------------------------------------
 
-
-# ---------------------------------------------------------------------------
 #  Чувствительные команды: routing + безопасный shell (без реального микрофона/сети)
-# ---------------------------------------------------------------------------
 
 def _publish_calls(client):
     import json

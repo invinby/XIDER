@@ -1493,9 +1493,7 @@ SUPPORTED_COMMANDS = (
 
 
 
-# =====================================================================
 #  Чистые функции форматирования (тестируются без MQTT/оборудования)
-# =====================================================================
 
 def _humanize_seconds(secs):
     """Человекочитаемое время из секунд: '5ч 32мин' / '12мин' / None."""
@@ -1751,8 +1749,6 @@ def map_hotkeys(spec: str) -> list[int]:
     return keys
 
 
-# ---------- волна 2: диагностика и удалённые операции ----------
-
 def _parse_wifi_output(text: str) -> dict:
     """Чистая функция: SSID и сигнал из netsh wlan show interfaces."""
     ssid = signal = None
@@ -1826,8 +1822,6 @@ def _kill_by_name(name: str) -> dict:
     return {"ok": True, "state": "completed", "count": len(killed), "killed": killed[:20], "errors": 0,
             "text": f"Завершено и подтверждено: {len(killed)} процесс(ов)."}
 
-
-# ---------- хелперы: экран, сеть, диски, софт (чистые, тестируемые) ----------
 
 def _clamp(value, lo, hi, default):
     """Привести value к int в [lo..hi]; при ошибке — default."""
@@ -2006,9 +2000,7 @@ def _read_current_display_angle() -> int | None:
         return None
 
 
-# =====================================================================
 #  Иконка трея и клиент
-# =====================================================================
 
 def create_image():
     """Иконка для трея: синий круг с белой кнопкой «play» (64x64)."""
@@ -2331,8 +2323,6 @@ class XgentClient:
         if self.on_stop_requested:
             self.on_stop_requested()
 
-    # ---------- колбэки paho-mqtt ----------
-
     def _on_connect(self, client, userdata, flags, reason_code, properties=None):
         self._mqtt_connected = reason_code == 0
         with self._subscription_lock:
@@ -2462,8 +2452,6 @@ class XgentClient:
                 return
             payload = inner
         self._dispatch(payload)
-
-    # ---------- маршрутизация команд ----------
 
     def _dispatch(self, payload: dict) -> None:
         action = payload.get("type")
@@ -2618,8 +2606,6 @@ class XgentClient:
                     pass
 
         threading.Thread(target=_worker, name=f"xgent-cmd-{action}", daemon=True).start()
-
-    # ---------- heartbeat и статус ----------
 
     def _publish_status(self) -> None:
         status = "standby" if getattr(self, "_standby", False) else "online"
@@ -2957,8 +2943,6 @@ class XgentClient:
             except Exception:
                 log.warning("D04-F20 interface status sample unavailable", exc_info=True)
             next_sample_at = now + key[1]
-
-    # ---------- действия ----------
 
     def _do_open_url(self, payload: dict) -> dict:
         cmd_id = payload.get("id") or getattr(self._command_context, "cmd_id", None)
@@ -4316,9 +4300,7 @@ class XgentClient:
 
         log.info("Список дисков отправлен")
 
-    # ---------------------------------------------------------------
     #  Новые команды волны 1: файлы, система, приколы
-    # ---------------------------------------------------------------
 
     def _do_dir_list(self, payload: dict) -> None:
         path = (payload.get("path") or "~").strip()
@@ -5671,8 +5653,6 @@ class XgentClient:
             "type": "sys_history_cmd", "device_id": DEVICE_ID, "ok": ok, "text": text[:3800],
         })
 
-    # ---------- Режим ожидания (Watchdog) и автозапуск ----------
-
     def _do_standby_sleep(self, payload: dict) -> None:
         """Перевод агента в спящий режим ожидания (Watchdog)."""
         self._standby = True
@@ -5775,8 +5755,6 @@ class XgentClient:
         self._publish_response("output", {
             "type": "autorun_disable", "device_id": DEVICE_ID, "ok": ok, "text": text,
         })
-
-    # ---------- Системные утилиты и диагностика ----------
 
     def _do_sys_uptime(self, payload: dict) -> None:
         """Время непрерывной работы системы (Uptime)."""
@@ -6445,8 +6423,6 @@ class XgentClient:
             "detail": snapshot.get("detail") if isinstance(snapshot.get("detail"), str) else None,
         }
         self._publish_response("gateway_probe", result)
-
-    # ---------- Расширенная матрица приколов (40 приколов) ----------
 
     def _do_prank_bsod(self, payload: dict) -> None:
         """Полноэкранный фейковый BSOD с анимацией и скрытием курсора мыши."""

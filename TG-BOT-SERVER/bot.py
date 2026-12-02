@@ -151,11 +151,7 @@ def audit(event: str, **fields) -> None:
             clean[k] = access_store.redact_text(str(v))
     audit_log.info("%s | %s", event, " | ".join(f"{k}={v}" for k, v in clean.items()))
 
-
-# =====================================================================
 #  Фильтры и FSM
-# =====================================================================
-
 
 class Form(StatesGroup):
     wait_catalog_search = State()
@@ -1666,10 +1662,7 @@ async def on_open_app_input(message: Message, state: FSMContext):
             message, _lex("mqtt_disconnected"), reply_markup=back_to_device_kb()
         )
 
-
-# =====================================================================
 #  Хранилища
-# =====================================================================
 
 class ResponseCollector:
     """Ожидание ответа от устройства (статус, скриншот, sysinfo, текст)."""
@@ -1777,10 +1770,7 @@ class MultiCollector:
         with self._lock:
             return list(self._items)
 
-
-# =====================================================================
 #  Клавиатуры
-# =====================================================================
 
 ACTION_LABELS = {
     "screenshot": "📸 Скриншот",
@@ -1945,15 +1935,10 @@ def device_card(device_id: str) -> str:
         "<i>Выберите категорию:</i>"
     )
 
-
-# ====== XIDER System Constants ======
 XIDER_VERSION = VERSION
 XIDER_BUILD   = BUILD_DATE
 XIDER_BUILD_CODE = BUILD_CODE
 XIDER_AUTHOR  = bot_settings.developer_contact()
-# =====================================
-
-
 
 def get_server_autostart_status() -> bool:
     if sys.platform != "win32":
@@ -9331,10 +9316,7 @@ def _favorites_kb(device_id: str, favs: list, user_id: int | None = None):
     kb.adjust(1, 2)
     return _filter_device_keyboard(kb.as_markup(), user_id)
 
-
-# =====================================================================
 #  Утилиты
-# =====================================================================
 
 def target_label(device_id: str) -> str:
     if device_id == "all":
@@ -9792,9 +9774,7 @@ async def _show_start_card_unlocked(message: Message, text: str, reply_markup) -
         log.exception("Не удалось сохранить ID главной карточки")
     return sent.message_id
 
-# =====================================================================
 #  Глобальные объекты
-# =====================================================================
 
 devices = DeviceStore()
 file_inbox = FileInbox(Path(__file__).resolve().parent / "file_inbox_data")
@@ -9994,9 +9974,7 @@ SESSION: SessionRegistry = SessionRegistry()
 
 bot = Bot(token=BOT_TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
 
-# =====================================================================
 #  MQTT → бот
-# =====================================================================
 
 def _notification_recipients() -> list[int]:
     """Владелец и добавленные администраторы получают watchdog-уведомления."""
@@ -11142,9 +11120,7 @@ def _server_mqtt_health_callback(callback):
 transport._client.on_connect = _server_mqtt_health_callback(transport._client.on_connect)
 transport._client.on_disconnect = _server_mqtt_health_callback(transport._client.on_disconnect)
 
-# =====================================================================
 #  Хендлеры: текстовые сообщения
-# =====================================================================
 
 @router.message(Command("start"))
 async def cmd_start(message: Message, state: FSMContext):
@@ -11382,8 +11358,6 @@ async def on_sound_input(message: Message, state: FSMContext):
         await _replace_user_card(
             message, _lex("mqtt_disconnected"), reply_markup=back_to_device_kb()
         )
-
-# ---------- XIDER 3: доступ, администрирование и серверная ----------
 
 @router.callback_query(ReadOnlyFilter(), F.data == "menu:server")
 async def on_menu_server(cq: CallbackQuery):
@@ -14167,16 +14141,11 @@ async def on_admin_style_set(cq: CallbackQuery):
     )
     await cq.answer("Стиль выбран")
 
-# =====================================================================
 #  Хендлеры: навигация
-# =====================================================================
 
 @router.callback_query(AdminFilter(), F.data == "noop")
 async def on_noop(cq: CallbackQuery):
     await cq.answer()
-
-
-# ---------- Управление устройствами: переименование / удаление ----------
 
 @router.callback_query(OwnerFilter(), F.data.startswith("devmg:rename:"))
 async def on_devmg_rename(cq: CallbackQuery, state: FSMContext):
@@ -14317,9 +14286,6 @@ async def on_devmg_uninstall_ok(cq: CallbackQuery):
         _lex_html("agent_uninstall_result", device=name, text=result_text),
         reply_markup=devices_menu(),
     )
-
-
-# ---------- Регистрация устройств: подтвердить / заблокировать ----------
 
 @router.callback_query(OwnerFilter(), F.data.startswith("devmg:allow:"))
 async def on_devmg_allow(cq: CallbackQuery):
@@ -16320,9 +16286,7 @@ async def on_back_to_device(cq: CallbackQuery, state: FSMContext | None = None):
         )
     await cq.answer()
 
-# =====================================================================
 #  Хендлеры: команды устройству
-# =====================================================================
 
 @router.callback_query(AdminFilter(), F.data == "cmd:url")
 async def on_cmd_url(cq: CallbackQuery, state: FSMContext):
@@ -24151,10 +24115,7 @@ async def on_cmd_stop(cq: CallbackQuery):
     # stop would be interpreted as a crash and immediately undone by Keeper.
     await _guardian_command(cq, "stop")
 
-
-# =====================================================================
 #  Хендлеры: категории нового меню (9 разделов)
-# =====================================================================
 
 @router.callback_query(AdminFilter(), F.data == "cat:media")
 async def on_cat_media(cq: CallbackQuery):
@@ -24288,9 +24249,6 @@ async def on_cat_device(cq: CallbackQuery):
 
     await cq.answer()
 
-
-# ---------- Процессы: пагинация + kill по кнопке ----------
-
 @router.callback_query(AdminFilter(), F.data.startswith("proc:"))
 async def on_proc_page(cq: CallbackQuery):
     target = SESSION.get("target")
@@ -24416,9 +24374,6 @@ async def on_kill(cq: CallbackQuery):
         )
     await cq.answer()
 
-
-# ---------- Массовые команды (все устройства) ----------
-
 @router.callback_query(AdminFilter(), F.data == "all:status")
 async def on_all_status(cq: CallbackQuery):
     multi_status.reset()
@@ -24500,9 +24455,6 @@ async def on_all_screenshot(cq: CallbackQuery):
     else:
         await _replace_callback_message(cq, caption, reply_markup=devices_menu())
     await cq.answer()
-
-
-# ---------- Wake-on-LAN, диски, громкость, микрофон, буфер ----------
 
 @router.callback_query(AdminFilter(), F.data == "cmd:wol")
 async def on_cmd_wol(cq: CallbackQuery):
@@ -25577,9 +25529,6 @@ async def on_clipset_input(message: Message, state: FSMContext):
     else:
         await _replace_user_card(message, _lex("mqtt_disconnected"), reply_markup=back_to_device_kb())
 
-
-# ---------- События (уведомления) ----------
-
 @router.callback_query(AdminFilter(), F.data == "ev:server_autostart:toggle")
 async def on_server_autostart_toggle(cq: CallbackQuery):
     is_on, msg = toggle_server_autostart()
@@ -25609,9 +25558,6 @@ async def on_ev_toggle(cq: CallbackQuery):
         reply_markup=events_menu(),
     )
     await cq.answer("Включено ✅" if new_val else "Выключено ❌")
-
-
-# ---------- Тихие часы / дайджест / администраторы ----------
 
 @router.callback_query(AdminFilter(), F.data == "ev:quiet")
 async def on_ev_quiet(cq: CallbackQuery):
@@ -25725,9 +25671,6 @@ async def on_adm_rm(cq: CallbackQuery):
     else:
         await cq.answer("⚠️ Не найден")
 
-
-# ---------- Избранное ----------
-
 @router.callback_query(AdminFilter(), F.data == "fav:menu")
 async def on_fav_menu(cq: CallbackQuery):
     target = SESSION.get("target")
@@ -25756,9 +25699,6 @@ async def on_fav_toggle(cq: CallbackQuery):
         reply_markup=_favorites_kb(target, favs, cq.from_user.id if cq.from_user else None),
     )
     await cq.answer("Добавлено ⭐" if added else "Убрано")
-
-
-# ---------- История команд ----------
 
 @router.callback_query(AdminFilter(), F.data == "hist:0")
 async def on_history(cq: CallbackQuery):
@@ -25813,9 +25753,6 @@ async def on_repeat(cq: CallbackQuery):
             cq, _lex("mqtt_disconnected"), reply_markup=back_to_device_kb()
         )
         await cq.answer()
-
-
-# ---------- Подтверждения опасных действий ----------
 
 CONFIRM_PROMPTS = {
     "shell": ("💻 Выполнить терминал на устройстве?", "shell:ok"),
@@ -25916,10 +25853,7 @@ async def on_sleep_ok(cq: CallbackQuery):
         )
     await cq.answer()
 
-
-# =====================================================================
 #  Файлы и папки (волна новых команд)
-# =====================================================================
 
 def _require_target(cq: CallbackQuery) -> str | None:
     target = SESSION.get("target")
@@ -26668,10 +26602,7 @@ async def on_find_input(message: Message, state: FSMContext):
         delivery_guard=lambda: _pending_device_input_still_allowed(message, authorization_data, target), reply_markup=back_to_device_kb(),
     )
 
-
-# =====================================================================
 #  Утилиты и удаленный ввод (Fun / Tools)
-# =====================================================================
 
 def _tracked_action_response(result: dict | None, *, target: str, action: str,
                              command_id: str) -> dict | None:
@@ -27147,10 +27078,7 @@ async def on_fun_spam_input(message: Message, state: FSMContext):
         count=5,
     )
 
-
-# =====================================================================
 #  Хендлеры: 🎭 Приколы и розыгрыши
-# =====================================================================
 
 @router.callback_query(AdminFilter(), F.data == "prank:screamer")
 async def on_prank_screamer(cq: CallbackQuery):
@@ -27291,10 +27219,7 @@ async def on_prank_blackscreen(cq: CallbackQuery):
 async def on_prank_randomsite(cq: CallbackQuery):
     await simple_command(cq, "prank_random_site", "🎲", _lex("prank_random_site_button"), timeout=14.0)
 
-
-# =====================================================================
 #  Хендлеры: 🖥 Экран, 📊 Сенсоры, 🌐 Сеть, 🛠 Терминал
-# =====================================================================
 
 @router.callback_query(AdminFilter(), F.data == "cmd:brightness")
 async def on_cmd_brightness(cq: CallbackQuery, state: FSMContext):
@@ -28027,10 +27952,7 @@ async def on_prockill_input(message: Message, state: FSMContext):
     else:
         await _replace_user_card(message, _lex("mqtt_publish_failed"), reply_markup=back_to_device_kb())
 
-
-# =====================================================================
 #  Новые хендлеры: 🎭 Пагинация приколов и запуск розыгрышей
-# =====================================================================
 
 def _prank_card_text(item: dict) -> str:
     callback = str(item.get("callback") or "")
@@ -28202,10 +28124,7 @@ async def on_cmd_prank_generic(cq: CallbackQuery):
         return
     await simple_command(cq, prank_cmd, "🎭", label, timeout=15.0)
 
-
-# =====================================================================
 #  Новые хендлеры: 💤 Режим сна агента (Standby/Watchdog) & ☀️ Пробуждение
-# =====================================================================
 
 @router.callback_query(AdminFilter(), F.data == "cmd:standby_sleep")
 async def on_cmd_standby_sleep(cq: CallbackQuery):
@@ -28268,10 +28187,7 @@ async def on_cmd_wake(cq: CallbackQuery):
         reply_markup=back_to_device_kb(),
     )
 
-
-# =====================================================================
 #  Новые хендлеры: 🚀 Автозапуск при включении ПК (Registry / LaunchAgents)
-# =====================================================================
 
 @router.callback_query(AdminFilter(), F.data == "cmd:autorun_status")
 async def on_cmd_autorun_status(cq: CallbackQuery):
@@ -29169,10 +29085,7 @@ async def on_cmd_guardian_auto_on(cq: CallbackQuery):
 async def on_cmd_guardian_auto_off(cq: CallbackQuery):
     await _guardian_command(cq, "auto_restart", enabled=False)
 
-
-# =====================================================================
 #  Новые хендлеры: ⏱ Аптайм, 🧹 TEMP кэш, 🏓 Пинг сети
-# =====================================================================
 
 @router.callback_query(AdminFilter(), F.data == "cmd:sys_uptime")
 async def on_cmd_sys_uptime(cq: CallbackQuery):
@@ -33081,10 +32994,7 @@ async def on_denied(message: Message):
         text = "Используй /start, чтобы открыть доступные разделы."
     await _replace_user_card(message, text, reply_markup=None)
 
-
-# =====================================================================
 #  Запуск
-# =====================================================================
 
 async def main() -> None:
     global LOOP, _dock_store

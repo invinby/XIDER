@@ -4438,8 +4438,6 @@ class XgentClient:
             return
         self.request_stop()
 
-    # ---------- волна 1: файлы, система, приколы (паритет с WDS) ----------
-
     def _do_dir_list(self, payload: dict) -> None:
         base = os.path.expandvars(os.path.expanduser((payload.get("path") or "~").strip()))
         try:
@@ -4928,8 +4926,6 @@ class XgentClient:
             text, ok = f"⚠️ Ошибка чтения истории: {exc}", False
         self._publish_response("sys_history_cmd", {"type": "sys_history_cmd", "device_id": DEVICE_ID, "ok": ok, "text": text})
 
-    # ---------- Режим ожидания (Watchdog) и автозапуск ----------
-
     def _do_standby_sleep(self, payload: dict) -> None:
         """Перевод агента в спящий режим ожидания (Watchdog)."""
         self._standby = True
@@ -5016,8 +5012,6 @@ class XgentClient:
             text = f"⚠️ Ошибка отключения автозапуска: {exc}"
             ok = False
         self._publish_response("output", {"type": "autorun_disable", "device_id": DEVICE_ID, "ok": ok, "text": text})
-
-    # ---------- Системные утилиты и диагностика ----------
 
     def _do_sys_uptime(self, payload: dict) -> None:
         try:
@@ -5518,8 +5512,6 @@ class XgentClient:
             "detail": snapshot.get("detail") if isinstance(snapshot.get("detail"), str) else None,
         }
         self._publish_response("gateway_probe", result)
-
-    # ---------- Расширенная матрица приколов ----------
 
     def _do_prank_bsod(self, payload: dict) -> None:
         try:
